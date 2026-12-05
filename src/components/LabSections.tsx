@@ -1,4 +1,6 @@
-import { ArrowRight, ArrowUpRight, Blocks, BrainCircuit, Code2, Database, GitBranch, Github, Layers3, ScanLine, ShoppingBag, Shirt, Footprints, Terminal } from "lucide-react";
+import CrmDemoFrame from "@/components/CrmDemoFrame";
+import { crmCase, CRM_CASE_PATH } from "../../shared/crm-portfolio.js";
+import { ArrowRight, ArrowUpRight, Blocks, BrainCircuit, Code2, Database, GitBranch, Github, Layers3, ScanLine, Terminal } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { assetUrl, openSourceApi } from "@/lib/api";
 import { getWhatsAppUrl, openSourceUrl, OPEN_SOURCE_GITHUB_URL } from "@/lib/constants";
@@ -45,23 +47,14 @@ export default function LabSections() {
           </div>
           <div className="project-content"><div className="project-label"><span>PLATAFORMA / PUBLICACIÓN</span><span>02</span></div><h3>El laboratorio, por dentro</h3><p>Nuestra plataforma de contenidos: blog, comentarios y proyectos abiertos gestionados desde un mismo CMS.</p><div className="project-tags"><span>React</span><span>Node.js</span><span>MySQL</span></div><a className="lab-text-link" href="/blog">Abrir la bitácora <ArrowUpRight size={16} /></a></div>
         </article>
-        <article className="project-card honda-project">
-          <div className="project-visual honda-visual" aria-label="Áreas de la tienda online InduHonda">
-            <div className="visual-top"><span>IH / COMMERCE SYSTEM</span><span>INDUHONDA.UK</span></div>
-            <div className="honda-wordmark">InduHonda<span>↗</span></div>
-            <div className="honda-catalog" aria-hidden="true">
-              <span><Shirt size={25} strokeWidth={1.3} />Indumentaria</span>
-              <span><Footprints size={25} strokeWidth={1.3} />Calzado</span>
-              <span><ShoppingBag size={25} strokeWidth={1.3} />Accesorios</span>
-            </div>
-            <div className="visual-caption">CATÁLOGO → VARIANTES → CONVERSACIÓN</div>
-          </div>
+        <article className="project-card crm-project">
+          <div className="crm-project-visual"><CrmDemoFrame /></div>
           <div className="project-content">
-            <div className="project-label"><span>E-COMMERCE / INDUMENTARIA</span><span>03</span></div>
-            <h3>Honda Indumentaria</h3>
-            <p>Una tienda de moda urbana de Navarro llevada al mundo digital. Catálogo por categorías, talles y variantes, con consultas por WhatsApp desde cada producto.</p>
-            <div className="project-tags"><span>E-commerce</span><span>Catálogo</span><span>WhatsApp</span></div>
-            <a className="lab-text-link" href="https://induhonda.uk/" target="_blank" rel="noopener noreferrer">Explorar tienda <ArrowUpRight size={16} /></a>
+            <div className="project-label"><span>{crmCase.category}</span><span>03</span></div>
+            <h3>{crmCase.name}</h3>
+            <p>{crmCase.summary}</p>
+            <div className="project-tags"><span>Conversaciones</span><span>Contactos</span><span>Campañas</span></div>
+            <a className="lab-text-link" href={CRM_CASE_PATH}>Ver caso de BZ Management <ArrowUpRight size={16} /></a>
           </div>
         </article>
       </div>

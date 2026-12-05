@@ -5,6 +5,7 @@ import path from "node:path";
 import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { LEGAL_UPDATED, legalPages } from "../../shared/legal-content.js";
+import { CRM_CASE_PATH, RETIRED_PROJECT_PATH } from "../../shared/crm-portfolio.js";
 const fixture = vi.hoisted(() => ({ root: "", query: vi.fn(async () => [[]]), execute: vi.fn(async () => [[]]) }));
 vi.mock("../../server/db.js", () => ({ pool: { query: fixture.query, execute: fixture.execute } }));
 vi.mock("../../server/config.js", () => ({ config: { projectRoot: fixture.root, uploadDir: path.join(fixture.root, "uploads"), publicSiteUrl: "https://bzcreators.com.ar", openSourceSiteUrl: "https://opensource.bzcreators.com.ar", jwtSecret: "x".repeat(40), maxUploadBytes: 5 * 1024 * 1024 } }));
@@ -40,4 +41,17 @@ describe("páginas legales públicas en Express", () => {
     const xml = await response.text();
     for (const page of legalPages) expect(xml).toContain(`<loc>https://bzcreators.com.ar${page.path}</loc><lastmod>${LEGAL_UPDATED}</lastmod>`);
   });
+});
+
+it("redirige el proyecto retirado a la ficha de BZ Management y solo indexa el destino", async () => {
+  const redirect = await fetch(base + RETIRED_PROJECT_PATH, { redirect: "manual" });
+  expect(redirect.status).toBe(301);
+  expect(redirect.headers.get("location")).toBe(CRM_CASE_PATH);
+  const page = await fetch(base + CRM_CASE_PATH);
+  expect(page.status).toBe(200);
+  expect(await page.text()).toContain(`rel="canonical" href="https://bzcreators.com.ar${CRM_CASE_PATH}"`);
+  const sitemap = await fetch(base + "/sitemap.xml");
+  const xml = await sitemap.text();
+  expect(xml).toContain(CRM_CASE_PATH);
+  expect(xml).not.toContain(RETIRED_PROJECT_PATH);
 });

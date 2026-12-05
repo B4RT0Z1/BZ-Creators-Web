@@ -119,14 +119,6 @@
 }
 
 /* BZ product laboratory */
-.honda-project { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; }
-.honda-visual { background: radial-gradient(ellipse at 70% 100%, #193c4a, #111f27 80%); min-height: 300px; height: 100% !important; }
-.honda-wordmark { color: #d4e8ed; font: 500 clamp(38px, 4vw, 52px) 'Space Grotesk', sans-serif; letter-spacing: -2px; margin-top: 22px; }
-.honda-wordmark span { padding-left: 10px; color: #8dcedb; }
-.honda-catalog { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 18px 0 22px; }
-.honda-catalog span { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 4px; border: 1px solid #aad8e526; border-radius: 6px; background: #a5d8e606; color: #b5d5df; font: 9px ui-monospace, monospace; }
-.honda-project .project-content { display: flex; flex-direction: column; justify-content: center; }
-@media (max-width: 640px) { .honda-project { grid-template-columns: 1fr; }.honda-visual { min-height: 300px; } }
 :root { --muted-foreground: 240 5% 64%; }
 html { scroll-behavior: smooth; scroll-padding-top: 100px; }
 ::selection { background: #8b5cf6; color: white; }
