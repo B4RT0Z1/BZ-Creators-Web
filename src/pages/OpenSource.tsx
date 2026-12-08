@@ -1,36 +1,103 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRight, Code2, Github, Search } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Code2, Github, Search } from "lucide-react";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
-import { assetUrl, openSourceApi } from "@/lib/api";
+import PublicationHero from "@/components/PublicationHero";
+import { assetUrl, openSourceApi, type OpenSourceProject } from "@/lib/api";
 import { OPEN_SOURCE_GITHUB_ACCOUNT, OPEN_SOURCE_GITHUB_URL } from "@/lib/constants";
+
+const updateFormat = new Intl.DateTimeFormat("es-AR", { day: "numeric", month: "short", year: "numeric" });
+
+function RepositoryCard({ project, highlighted }: { project: OpenSourceProject; highlighted: boolean }) {
+  return <article className={highlighted ? "catalog-entry catalog-entry-highlighted" : "catalog-entry"}>
+    {project.image_url && <div className="catalog-image">
+      <img src={assetUrl(project.image_url)} alt={project.name} loading="lazy" decoding="async" width="640" height="320" />
+    </div>}
+    <div className="catalog-entry-content">
+      <div className="catalog-entry-meta">
+        <Code2 size={18} aria-hidden="true" />
+        {project.featured && <span>Destacado</span>}
+        <time dateTime={project.updated_at}>Actualizado el {updateFormat.format(new Date(project.updated_at))}</time>
+      </div>
+      <h2>{project.name}</h2>
+      <p className="catalog-entry-summary">{project.summary}</p>
+      {project.technologies.length > 0 && <div className="project-tags">{project.technologies.map(tech => <span key={tech}>{tech}</span>)}</div>}
+      <div className="catalog-entry-description prose prose-sm prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: project.description }} />
+      <div className="catalog-entry-actions">
+        <a className="portfolio-button" href={project.github_url} target="_blank" rel="noopener noreferrer"><Github size={16} /> Ver código <ArrowUpRight size={15} /></a>
+        {project.website_url && <a className="portfolio-secondary" href={project.website_url} target="_blank" rel="noopener noreferrer">Ver proyecto <ArrowUpRight size={16} /></a>}
+      </div>
+    </div>
+  </article>;
+}
 
 export default function OpenSource() {
   const [search, setSearch] = useState("");
   const [technology, setTechnology] = useState("");
-  const { data: projects = [], isPending, isError, refetch, isFetching } = useQuery({ queryKey: ["open-source", "public"], queryFn: openSourceApi.listPublic, retry: 1, staleTime: 60_000 });
+  const { data: projects = [], isPending, isError, refetch, isFetching } = useQuery({
+    queryKey: ["open-source", "public"], queryFn: openSourceApi.listPublic, retry: 1, staleTime: 60_000,
+  });
+
   useEffect(() => {
     const previousTitle = document.title;
     document.title = "OpenSource | BZ Creators";
     return () => { document.title = previousTitle; };
   }, []);
+
   const technologies = [...new Set(projects.flatMap(project => project.technologies))].sort();
   const normalizedSearch = search.trim().toLocaleLowerCase("es");
-  const filtered = projects.filter(project => (!technology || project.technologies.includes(technology)) && [project.name, project.summary, ...project.technologies].join(" ").toLocaleLowerCase("es").includes(normalizedSearch));
-  const ordered = [...filtered].sort((a, b) => Number(b.featured) - Number(a.featured) || a.sort_order - b.sort_order);
-  return <div className="lab-page"><Navbar /><main id="main-content" className="opensource-main">
-    <section className="lab-shell lab-section"><p className="lab-eyebrow"><Github size={15} /> BZ CREATORS / CÓDIGO ABIERTO</p><div className="section-heading"><div><h1 className="opensource-title">El laboratorio.<br /><span>Abierto.</span></h1></div><div className="section-aside"><p>Apps, herramientas y experimentos que compartimos para que otras ideas puedan crecer. Explorá el código y construí a partir de él.</p><a className="lab-text-link" href={OPEN_SOURCE_GITHUB_URL} target="_blank" rel="noopener noreferrer"><Github size={16} /> @{OPEN_SOURCE_GITHUB_ACCOUNT} <ArrowUpRight size={16} /></a></div></div>
-      <div className="repo-filters"><label className="repo-search"><Search size={17} /><span className="sr-only">Buscar proyectos</span><input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Buscar por nombre o tecnología…" /></label><label className="repo-select"><span className="sr-only">Filtrar por tecnología</span><select value={technology} onChange={event => setTechnology(event.target.value)}><option value="">Todas las tecnologías</option>{technologies.map(item => <option key={item}>{item}</option>)}</select></label></div>
-      {isPending ? <p role="status" className="repo-empty">Cargando proyectos…</p> : isError ? <div className="repo-empty" role="status"><p>No pudimos cargar los proyectos en este momento.</p><button className="lab-button" disabled={isFetching} onClick={() => refetch()}>{isFetching ? "Cargando…" : "Volver a intentar"}</button></div> : projects.length === 0 ? <div className="repo-empty"><Code2 size={30} /><div><h2>Estamos preparando los primeros lanzamientos.</h2><p>Este espacio va a reunir herramientas abiertas creadas por el laboratorio.</p></div></div> : <>
-      <p className="repo-count" role="status">{ordered.length} {ordered.length === 1 ? "proyecto" : "proyectos"}{search || technology ? " encontrados" : " publicados"}</p>
-      {ordered.length === 0 ? <div className="repo-empty"><p>No encontramos proyectos con esos filtros.</p><button className="lab-button" onClick={() => { setSearch(""); setTechnology(""); }}>Limpiar filtros</button></div> : <div className="repo-grid catalog-grid">{ordered.map((project, index) => <article key={project.id} className={`repo-card ${project.featured && index === 0 && !search && !technology ? "featured-repo" : ""}`}>
-        <div className="repo-card-top"><Github size={22} /><span className="lab-eyebrow">{project.featured ? "DESTACADO" : "CÓDIGO ABIERTO"}</span></div>
-        {project.image_url && <img className="repo-image" src={assetUrl(project.image_url)} alt={project.name} loading="lazy" width="640" height="320" />}
-        <h2>{project.name}</h2><p>{project.summary}</p><div className="prose prose-sm prose-invert mt-4 max-w-none text-muted-foreground break-words" dangerouslySetInnerHTML={{ __html: project.description }} />
-        <div className="project-tags">{project.technologies.map(item => <span key={item}>{item}</span>)}</div>
-        <p className="repo-date">Actualizado el {new Intl.DateTimeFormat("es-AR", { day: "numeric", month: "short", year: "numeric" }).format(new Date(project.updated_at))}</p>
-        <div className="repo-actions"><a className="lab-button" href={project.github_url} target="_blank" rel="noopener noreferrer"><Github size={15} /> Ver código</a>{project.website_url && <a className="lab-text-link" href={project.website_url} target="_blank" rel="noopener noreferrer">Ver proyecto <ArrowUpRight size={16} /></a>}</div>
-      </article>)}</div>}</>}
-    </section></main><Footer /></div>;
+  const hasFilters = Boolean(normalizedSearch || technology);
+  const ordered = projects.filter(project =>
+    (!technology || project.technologies.includes(technology)) &&
+    [project.name, project.summary, ...project.technologies].join(" ").toLocaleLowerCase("es").includes(normalizedSearch),
+  ).sort((a, b) => Number(b.featured) - Number(a.featured) || a.sort_order - b.sort_order);
+
+  const clearFilters = () => { setSearch(""); setTechnology(""); };
+
+  return <div className="lab-page portfolio-page portfolio-route">
+    <Navbar />
+    <main id="main-content" className="portfolio-route-main publication-page">
+      <PublicationHero label={<><Github size={16} /> Código abierto de BZ Creators</>}
+        title={<>Open<em>Source</em></>}
+        description="Explorá las aplicaciones, herramientas y experimentos que el laboratorio comparte para que puedas usarlos y construir a partir de ellos."
+        action={<a className="portfolio-button" href={OPEN_SOURCE_GITHUB_URL} target="_blank" rel="noopener noreferrer">
+          <Github size={17} /> @{OPEN_SOURCE_GITHUB_ACCOUNT} <ArrowUpRight size={16} />
+        </a>} />
+      <section className="lab-shell publication-content" aria-labelledby="catalog-title">
+        <h2 id="catalog-title" className="publication-section-title">Catálogo de proyectos</h2>
+        <div className="catalog-controls" role="search" aria-label="Buscar en el catálogo">
+          <label className="catalog-field">
+            <span>Buscar proyectos</span>
+            <span className="catalog-field-input"><Search size={17} aria-hidden="true" /><input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Nombre o tecnología" /></span>
+          </label>
+          <label className="catalog-field">
+            <span>Filtrar por tecnología</span>
+            <span className="catalog-field-input"><select value={technology} onChange={event => setTechnology(event.target.value)}>
+              <option value="">Todas las tecnologías</option>
+              {technologies.map(item => <option key={item}>{item}</option>)}
+            </select><ChevronDown size={16} aria-hidden="true" /></span>
+          </label>
+        </div>
+        {isPending ? <p className="publication-state" role="status">Cargando proyectos…</p> :
+          isError ? <div className="publication-state" role="status"><p>No pudimos cargar los proyectos en este momento.</p>
+            <button type="button" className="portfolio-secondary" disabled={isFetching} onClick={() => refetch()}>{isFetching ? "Cargando…" : "Volver a intentar"}</button>
+          </div> : projects.length === 0 ? <div className="publication-state catalog-empty">
+            <Code2 size={28} aria-hidden="true" />
+            <div><h3>Estamos preparando los primeros lanzamientos.</h3><p>Acá van a aparecer las herramientas abiertas del laboratorio cuando se publiquen.</p></div>
+          </div> : <>
+            <p className="catalog-result" role="status">{ordered.length} {ordered.length === 1
+              ? (hasFilters ? "proyecto encontrado" : "proyecto publicado")
+              : (hasFilters ? "proyectos encontrados" : "proyectos publicados")}</p>
+            {ordered.length === 0 ? <div className="publication-state">
+              <p>No encontramos proyectos con esos filtros.</p>
+              <button type="button" className="portfolio-secondary" onClick={clearFilters}>Limpiar filtros</button>
+            </div> : <div className="catalog-entries">{ordered.map((project, index) =>
+              <RepositoryCard key={project.id} project={project} highlighted={!hasFilters && index === 0 && project.featured} />,
+            )}</div>}
+          </>}
+      </section>
+    </main>
+    <Footer />
+  </div>;
 }

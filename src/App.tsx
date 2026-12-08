@@ -9,6 +9,7 @@ import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import { legalPages } from "../shared/legal-content.js";
 import { CRM_CASE_PATH, RETIRED_PROJECT_PATH } from "../shared/crm-portfolio.js";
+import { portfolioPaths } from "../shared/portfolio.js";
 const LegalPage = lazy(() => import("./pages/LegalPage"));
 const AdminLogin = lazy(() => import("./pages/AdminLogin"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
@@ -16,12 +17,26 @@ const BlogList = lazy(() => import("./pages/BlogList"));
 const BlogPost = lazy(() => import("./pages/BlogPost"));
 const Team = lazy(() => import("./pages/Team"));
 const OpenSource = lazy(() => import("./pages/OpenSource"));
-const CrmCase = lazy(() => import("./pages/CrmCase"));
+const PortfolioCase = lazy(() => import("./pages/PortfolioCase"));
+const PortfolioSection = lazy(() => import("./pages/PortfolioSection"));
 
 const queryClient = new QueryClient();
 const AdminFooter = () => useLocation().pathname.startsWith("/admin") ? <Footer /> : null;
 
 const isOpenSourceHost = window.location.hostname.toLowerCase() === "opensource.bzcreators.com.ar";
+
+const legacySections = new Map([
+  ["#productos", portfolioPaths.projects],
+  ["#servicios", portfolioPaths.capabilities],
+  ["#proceso", portfolioPaths.process],
+  ["#contacto", portfolioPaths.contact],
+]);
+
+function HomeRoute() {
+  const { hash } = useLocation();
+  const section = legacySections.get(hash);
+  return section ? <Navigate to={section} replace /> : <Index />;
+}
 
 const AppRoutes = () => isOpenSourceHost ? (
   <Routes>
@@ -31,11 +46,15 @@ const AppRoutes = () => isOpenSourceHost ? (
 ) : (
   <Routes>
     {legalPages.map(page => <Route key={page.path} path={page.path} element={<LegalPage />} />)}
-    <Route path="/" element={<Index />} />
+    <Route path="/" element={<HomeRoute />} />
     <Route path="/blog" element={<BlogList />} />
     <Route path="/blog/:slug" element={<BlogPost />} />
-    <Route path={CRM_CASE_PATH} element={<CrmCase />} />
     <Route path={RETIRED_PROJECT_PATH} element={<Navigate to={CRM_CASE_PATH} replace />} />
+    <Route path={portfolioPaths.projects} element={<PortfolioSection section="projects" />} />
+    <Route path={portfolioPaths.capabilities} element={<PortfolioSection section="capabilities" />} />
+    <Route path={portfolioPaths.process} element={<PortfolioSection section="process" />} />
+    <Route path={portfolioPaths.contact} element={<PortfolioSection section="contact" />} />
+    <Route path="/proyectos/:slug" element={<PortfolioCase />} />
     <Route path="/equipo" element={<Team />} />
     <Route path="/opensource" element={<OpenSource />} />
     <Route path="/admin" element={<AdminLogin />} />

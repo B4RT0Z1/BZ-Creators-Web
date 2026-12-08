@@ -1,60 +1,77 @@
-import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { ArrowUpRight, NotebookText } from "lucide-react";
 import { ArticleCover } from "@/components/ArticleCover";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { Post, postsApi } from "@/lib/api";
+import PublicationHero from "@/components/PublicationHero";
+import { postsApi, type Post } from "@/lib/api";
 
-const textExcerpt = (html: string) => {
+function textExcerpt(post: Post) {
+  if (post.meta_description?.trim()) return post.meta_description.trim();
   const container = document.createElement("div");
-  container.innerHTML = html;
-  const text = container.textContent || "";
-  return text.length > 150 ? `${text.slice(0, 150)}...` : text;
-};
+  container.innerHTML = post.content;
+  const text = (container.textContent || "").replace(/\s+/g, " ").trim();
+  return text.length > 150 ? `${text.slice(0, 150)}…` : text;
+}
+
+function ArticleCard({ post, featured = false }: { post: Post; featured?: boolean }) {
+  const date = post.published_at || post.created_at;
+  const Title = featured ? "h2" : "h3";
+  return <article className={featured ? "journal-card journal-feature" : "journal-card"}>
+    <a className="journal-card-link" href={`/blog/${post.slug}`} aria-labelledby={`journal-title-${post.id}`}>
+      <ArticleCover image={post.image_url} />
+      <div className="journal-card-copy">
+        {featured && <p className="portfolio-kicker">Última publicación</p>}
+        <time className="journal-date" dateTime={date}>{new Date(date).toLocaleDateString()}</time>
+        <Title id={`journal-title-${post.id}`}>{post.title}</Title>
+        <p className="journal-excerpt">{textExcerpt(post)}</p>
+        <span className="journal-read">Leer artículo <ArrowUpRight size={16} /></span>
+      </div>
+    </a>
+  </article>;
+}
 
 export default function BlogList() {
   const [posts, setPosts] = useState<Post[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    const fetchPosts = async () => {
-      try {
-        setPosts(await postsApi.listPublic());
-      } catch {
-        setPosts([]);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchPosts();
+    const previousTitle = document.title;
+    document.title = "Bitácora | BZ Creators";
+    return () => { document.title = previousTitle; };
   }, []);
 
-  return (
-    <div className="min-h-screen lab-page flex flex-col">
-      <Navbar />
-      <main id="main-content" className="flex-1 lab-shell pb-20 pt-36">
-        <h1 className="text-4xl font-bold text-foreground mb-8 text-center">Bitácora del laboratorio</h1>
+  useEffect(() => {
+    let active = true;
+    void postsApi.listPublic().then(data => {
+      if (active) { setPosts(data); setStatus("ready"); }
+    }).catch(() => { if (active) setStatus("error"); });
+    return () => { active = false; };
+  }, [attempt]);
 
-        {loading ? (
-          <p className="text-center text-muted-foreground">Cargando artículos...</p>
-        ) : posts.length === 0 ? (
-          <p className="text-center text-muted-foreground">Pronto publicaremos nuevos artículos.</p>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {posts.map((post) => (
-              <Link to={`/blog/${post.slug}`} key={post.id} className="bg-card rounded-2xl shadow-sm hover:shadow-md transition-shadow overflow-hidden border border-border flex flex-col group">
-                <ArticleCover key={post.image_url} image={post.image_url} title={post.title}/>
-                <div className="p-6 flex-1 flex flex-col">
-                  <span className="text-sm text-violet-400 font-medium mb-2">{new Date(post.published_at || post.created_at).toLocaleDateString()}</span>
-                  <h2 className="text-xl font-bold text-foreground mb-2 group-hover:text-violet-400 transition-colors line-clamp-2">{post.title}</h2>
-                  <p className="text-muted-foreground line-clamp-3">{textExcerpt(post.content)}</p>
-                </div>
-              </Link>
-            ))}
-          </div>
-        )}
-      </main>
-      <Footer />
-    </div>
-  );
+  const [latest, ...archive] = posts;
+
+  return <div className="lab-page portfolio-page portfolio-route">
+    <Navbar />
+    <main id="main-content" className="portfolio-route-main publication-page">
+      <PublicationHero label={<><NotebookText size={16} /> Publicaciones de BZ Creators</>}
+        title={<>Bitácora<br /><em>del laboratorio.</em></>}
+        description="Notas sobre inteligencia artificial, ingeniería y los productos que estamos construyendo." />
+      <div className="lab-shell publication-content">
+        {status === "loading" ? <p className="publication-state" role="status">Cargando artículos…</p> :
+          status === "error" ? <div className="publication-state" role="status">
+            <p>No pudimos cargar los artículos.</p>
+            <button type="button" className="portfolio-secondary" onClick={() => { setStatus("loading"); setAttempt(value => value + 1); }}>Volver a intentar</button>
+          </div> : latest ? <>
+            <ArticleCard post={latest} featured />
+            {archive.length > 0 && <section className="journal-archive" aria-labelledby="journal-archive-title">
+              <h2 id="journal-archive-title">Más artículos</h2>
+              <div className="journal-grid">{archive.map(post => <ArticleCard key={post.id} post={post} />)}</div>
+            </section>}
+          </> : <p className="publication-state">Pronto publicaremos nuevos artículos.</p>}
+      </div>
+    </main>
+    <Footer />
+  </div>;
 }

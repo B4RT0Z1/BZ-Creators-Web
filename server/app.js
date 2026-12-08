@@ -3,7 +3,8 @@ import { legalPages, LEGAL_UPDATED } from "../shared/legal-content.js";
 import { renderLegalPage } from "./legal-page.js";
 import { editorialContent, DINA_SIGNATURE } from "./news-editorial.js";
 import { renderArticlePage } from "./article-page.js";
-import { CRM_CASE_PATH, RETIRED_PROJECT_PATH, crmCase } from "../shared/crm-portfolio.js";
+import { cases, portfolioPaths } from "../shared/portfolio.js";
+import { CRM_CASE_PATH, RETIRED_PROJECT_PATH } from "../shared/crm-portfolio.js";
 import { renderPortfolioPage } from "./portfolio-page.js";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
@@ -416,8 +417,9 @@ app.get("/sitemap.xml", async (_req, res) => {
   const urls = [
     `<url><loc>${config.publicSiteUrl}</loc><changefreq>daily</changefreq><priority>1.0</priority></url>`,
     `<url><loc>${config.publicSiteUrl}/blog</loc><changefreq>daily</changefreq><priority>0.8</priority></url>`,
-    `<url><loc>${config.publicSiteUrl}${CRM_CASE_PATH}</loc><priority>0.8</priority></url>`,
     `<url><loc>${config.openSourceSiteUrl}</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>`,
+    ...Object.values(portfolioPaths).map(route => `<url><loc>${config.publicSiteUrl}${route}</loc><priority>0.8</priority></url>`),
+    ...cases.map(project => `<url><loc>${config.publicSiteUrl}/proyectos/${project.slug}</loc><priority>0.8</priority></url>`),
     ...legalPages.map(page => `<url><loc>${config.publicSiteUrl}${page.path}</loc><lastmod>${LEGAL_UPDATED}</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>`),
     ...posts.map((post) => {
       const date = new Date(post.last_modified).toISOString().slice(0, 10);
@@ -437,12 +439,6 @@ app.get(RETIRED_PROJECT_PATH, (_req, res) => res.redirect(301, CRM_CASE_PATH));
 
 const distDir = path.join(config.projectRoot, "dist");
 if (fs.existsSync(distDir)) {
-  app.get(CRM_CASE_PATH, async (_req, res, next) => {
-    try {
-      const template = await fs.promises.readFile(path.join(distDir, "index.html"), "utf8");
-      return res.type("html").send(renderPortfolioPage(template, crmCase, config.publicSiteUrl));
-    } catch (error) { next(error); }
-  });
   app.get(/^\/pizarra-cap01$/, (_req, res) => res.redirect(301, "/pizarra-cap01/"));
   app.use("/pizarra-cap01", express.static(path.join(distDir, "pizarra-cap01")));
   app.get(/^\/pizarra-cap02$/, (_req, res) => res.redirect(301, "/pizarra-cap02/"));
@@ -463,6 +459,14 @@ if (fs.existsSync(distDir)) {
       if (!rows.length) { res.status(404).type("html").send('<!doctype html><html lang="es"><head><meta name="robots" content="noindex"><title>Nota no encontrada | BZ Creators</title></head><body><a href="/blog">Volver a la bitácora</a></body></html>'); return; }
       const template = await fs.promises.readFile(path.join(distDir, "index.html"), "utf8");
       res.type("html").send(renderArticlePage(template, mapPost(rows[0]), config.publicSiteUrl));
+    } catch (error) { next(error); }
+  });
+  app.get("/proyectos/:slug", async (req, res, next) => {
+    try {
+      const template = await fs.promises.readFile(path.join(distDir, "index.html"), "utf8");
+      const project = cases.find(item => item.slug === req.params.slug);
+      if (!project) return res.status(404).type("html").send(template);
+      return res.type("html").send(renderPortfolioPage(template, project, config.publicSiteUrl));
     } catch (error) { next(error); }
   });
   app.use(express.static(distDir, { index: false }));

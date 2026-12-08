@@ -2,14 +2,25 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import bzLogo from "@/assets/logo-web.webp";
 import { mainSiteUrl, openSourceUrl } from "@/lib/constants";
+import { portfolioPaths } from "../../shared/portfolio.js";
 
 const navLinks = [
-  { label: "Proyectos", href: mainSiteUrl("/#productos") },
-  { label: "Capacidades", href: mainSiteUrl("/#servicios") },
-  { label: "El proceso", href: mainSiteUrl("/#proceso") },
+  { label: "Proyectos", href: mainSiteUrl(portfolioPaths.projects) },
+  { label: "Capacidades", href: mainSiteUrl(portfolioPaths.capabilities) },
+  { label: "El proceso", href: mainSiteUrl(portfolioPaths.process) },
   { label: "OpenSource", href: openSourceUrl },
   { label: "Bitácora", href: mainSiteUrl("/blog") },
 ];
+const contactHref = mainSiteUrl(portfolioPaths.contact);
+
+function currentPage(href: string): "page" | undefined {
+  const target = new URL(href, window.location.origin);
+  const { origin, pathname } = window.location;
+  if (target.origin !== origin) return undefined;
+  const matches = pathname === target.pathname
+    || (target.pathname !== "/" && pathname.startsWith(`${target.pathname}/`));
+  return matches ? "page" : undefined;
+}
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -29,11 +40,11 @@ export default function Navbar() {
       <a href="#main-content" className="skip-link">Saltar al contenido</a>
       <nav className="lab-shell lab-nav" aria-label="Navegación principal">
         <a href={mainSiteUrl("/")} className="lab-brand" aria-label="BZ Creators — inicio"><img src={bzLogo} alt="BZ Creators" width="132" height="48" /><span><strong>BZ Creators</strong><small>PRODUCT LAB</small></span></a>
-        <div className="desktop-nav">{navLinks.map(link => <a key={link.label} href={link.href}>{link.label}</a>)}</div>
-        <a className="nav-contact" href={mainSiteUrl("/#contacto")}>Hablemos <ArrowUpRight size={15} /></a>
+        <div className="desktop-nav">{navLinks.map(link => <a key={link.label} href={link.href} aria-current={currentPage(link.href)}>{link.label}</a>)}</div>
+        <a className="nav-contact" href={contactHref} aria-current={currentPage(contactHref)}>Agendar <ArrowUpRight size={15} /></a>
         <button ref={menuButton} className="menu-toggle" aria-label={isOpen ? "Cerrar menú" : "Abrir menú"} aria-expanded={isOpen} aria-controls="mobile-navigation" onClick={() => setIsOpen(!isOpen)}>{isOpen ? <X /> : <Menu />}</button>
       </nav>
-      {isOpen && <div id="mobile-navigation" className="mobile-nav lab-shell">{[...navLinks, { label: "Hablemos", href: mainSiteUrl("/#contacto") }].map(link => <a key={link.label} href={link.href} onClick={() => setIsOpen(false)}>{link.label}<ArrowUpRight size={16} /></a>)}</div>}
+      {isOpen && <div id="mobile-navigation" className="mobile-nav lab-shell">{[...navLinks, { label: "Agendar una llamada", href: contactHref }].map(link => <a key={link.label} href={link.href} aria-current={currentPage(link.href)} onClick={() => setIsOpen(false)}>{link.label}<ArrowUpRight size={16} /></a>)}</div>}
     </header>
   );
 }

@@ -4,5 +4,5 @@ import LabSections from "@/components/LabSections";
 import Footer from "@/components/Footer";
 
 export default function Index() {
-  return <div className="lab-page"><Navbar /><main id="main-content"><HeroSection /><LabSections /></main><Footer /></div>;
+  return <div className="lab-page portfolio-page"><Navbar /><main id="main-content"><HeroSection /><LabSections /></main><Footer /></div>;
 }

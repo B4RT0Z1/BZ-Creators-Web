@@ -10,16 +10,19 @@ const renderCatalog = () => render(<QueryClientProvider client={new QueryClient(
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 describe("laboratorio", () => {
-  it("permite explorar las etapas sin presentar telemetría real", () => {
+  it("verifica accesos de ejemplo y publica un borrador en la demo", () => {
     render(<HeroSection />);
-    const explore = screen.getByRole("button", { name: "01 Explorar" });
-    fireEvent.click(explore);
-    expect(explore).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByRole("heading", { name: "Toda solución empieza con una buena pregunta." })).toBeVisible();
-    fireEvent.click(screen.getByRole("button", { name: "03 Validar" }));
-    expect(explore).toHaveAttribute("aria-pressed", "false");
-    expect(screen.getByText("DEMO INTERACTIVA")).toBeVisible();
-    expect(screen.getByRole("heading", { name: "Probar, aprender y volver a construir." })).toBeVisible();
+    expect(screen.getByText("Datos de ejemplo")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "GymFlow" }));
+    fireEvent.click(screen.getByRole("button", { name: "Verificar acceso" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Acceso habilitado");
+    fireEvent.click(screen.getByRole("button", { name: /Mateo/ }));
+    expect(screen.getByRole("status")).toHaveTextContent("La verificación aparecerá acá");
+    fireEvent.click(screen.getByRole("button", { name: "Verificar acceso" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Requiere renovación");
+    fireEvent.click(screen.getByRole("button", { name: "Plataforma BZ" }));
+    fireEvent.click(screen.getByRole("button", { name: "Publicar en la demo" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Visible en la bitácora de la demo");
   });
   it("combina búsqueda y tecnología, y permite recuperar resultados", async () => {
     vi.spyOn(openSourceApi, "listPublic").mockResolvedValue([project("alpha", "Alpha", ["React"]), project("beta", "Beta", ["Python"])]);
@@ -33,6 +36,22 @@ describe("laboratorio", () => {
     expect(screen.getByRole("heading", { name: "Alpha" })).toBeVisible();
     expect(screen.getByRole("heading", { name: "Beta" })).toBeVisible();
     expect(screen.getAllByRole("link", { name: "Ver código" })[0]).toHaveAttribute("href", "https://github.com/example/alpha");
+  });
+
+  it("mantiene separadas las conversaciones de ejemplo al cambiar de marca", () => {
+    render(<HeroSection />);
+    fireEvent.click(screen.getByRole("button", { name: "BZ Management" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tomar conversación" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Respuesta de prueba" }), { target: { value: "Tenemos turno el jueves." } });
+    fireEvent.click(screen.getByRole("button", { name: "Registrar respuesta" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Atención manual");
+    expect(screen.getByText("Tenemos turno el jueves.")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Patio Estudio" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Atención automática");
+    expect(screen.queryByText("Tenemos turno el jueves.")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Taller Norte" }));
+    expect(screen.getByText("Tenemos turno el jueves.")).toBeVisible();
+    expect(screen.getByRole("link", { name: "Ver caso de BZ Management" })).toHaveAttribute("href", "/proyectos/bz-management");
   });
   it("muestra el estado vacío sin inventar proyectos", async () => {
     vi.spyOn(openSourceApi, "listPublic").mockResolvedValue([]);

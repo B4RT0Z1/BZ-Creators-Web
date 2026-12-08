@@ -131,7 +131,7 @@ export default function CommentsSection({ postId }: CommentsSectionProps) {
       </div>
 
       {/* Comment form */}
-      <div className="bg-[hsl(0_0%_7%)] border border-[hsl(0_0%_14%)] rounded-2xl p-6 mb-10 shadow-xl">
+      <div className="journal-comment-panel bg-[hsl(0_0%_7%)] border border-[hsl(0_0%_14%)] rounded-2xl p-6 mb-10 shadow-xl">
         <h3 className="text-lg font-semibold text-[hsl(0_0%_90%)] mb-5">Deja tu comentario</h3>
 
         {submitStatus === "success" && (
@@ -217,7 +217,7 @@ export default function CommentsSection({ postId }: CommentsSectionProps) {
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-sm text-white bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 shadow-lg shadow-purple-500/20 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-purple-500/30 hover:scale-[1.02] active:scale-[0.98]"
+              className="portfolio-button journal-comment-submit"
             >
               {submitting ? (
                 <>
