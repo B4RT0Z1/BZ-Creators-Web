@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Link2 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import FAQSection from "@/components/FAQSection";
 import { DemoFrame } from "@/components/ProductDemo";
 import NotFound from "./NotFound";
 import { cases, portfolioPaths } from "../../shared/portfolio.js";
@@ -62,6 +63,7 @@ export default function PortfolioCase() {
           <div><p className="portfolio-kicker">Banco de pruebas</p><h2 id="case-demo-title">Probá el flujo.</h2><p>La demo usa datos de ejemplo y podés repetirla cuantas veces quieras.</p></div>
           <DemoFrame key={project.slug} initialSlug={project.slug} />
         </section>
+        <FAQSection path={`/proyectos/${project.slug}`} />
         <div className="case-next">
           <div><p className="portfolio-kicker">¿Tenés un desafío parecido?</p><h2>Conversemos sobre tu proyecto.</h2></div>
           <a className="portfolio-button" href={portfolioPaths.contact}>Agendar una llamada <ArrowUpRight size={17} /></a>

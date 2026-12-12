@@ -1,6 +1,7 @@
 import { ArrowRight, ArrowUpRight, Blocks, BrainCircuit, Code2, GitBranch, Github } from "lucide-react";
 import PortfolioProjects from "@/components/PortfolioProjects";
 import CTASection from "@/components/CTASection";
+import FAQSection from "@/components/FAQSection";
 import { useQuery } from "@tanstack/react-query";
 import { assetUrl, openSourceApi } from "@/lib/api";
 import { openSourceUrl, OPEN_SOURCE_GITHUB_URL } from "@/lib/constants";
@@ -52,7 +53,8 @@ export default function LabSections() {
     <PortfolioProjects />
     <CapabilitiesSection />
     <ProcessSection />
-    <OpenSourcePreview />
+    {!import.meta.env.SSR && <OpenSourcePreview />}
+    <div className="lab-shell"><FAQSection path="/" /></div>
     <CTASection />
   </>;
 }

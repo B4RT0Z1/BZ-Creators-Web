@@ -10,6 +10,7 @@ import NotFound from "./pages/NotFound";
 import { legalPages } from "../shared/legal-content.js";
 import { CRM_CASE_PATH, RETIRED_PROJECT_PATH } from "../shared/crm-portfolio.js";
 import { portfolioPaths } from "../shared/portfolio.js";
+import { isOpenSourceHost } from "./lib/constants";
 const LegalPage = lazy(() => import("./pages/LegalPage"));
 const AdminLogin = lazy(() => import("./pages/AdminLogin"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
@@ -22,8 +23,6 @@ const PortfolioSection = lazy(() => import("./pages/PortfolioSection"));
 
 const queryClient = new QueryClient();
 const AdminFooter = () => useLocation().pathname.startsWith("/admin") ? <Footer /> : null;
-
-const isOpenSourceHost = window.location.hostname.toLowerCase() === "opensource.bzcreators.com.ar";
 
 const legacySections = new Map([
   ["#productos", portfolioPaths.projects],

@@ -14,6 +14,7 @@ const navLinks = [
 const contactHref = mainSiteUrl(portfolioPaths.contact);
 
 function currentPage(href: string): "page" | undefined {
+  if (import.meta.env.SSR) return undefined;
   const target = new URL(href, window.location.origin);
   const { origin, pathname } = window.location;
   if (target.origin !== origin) return undefined;

@@ -463,12 +463,22 @@ if (fs.existsSync(distDir)) {
       res.type("html").send(renderArticlePage(template, mapPost(rows[0]), config.publicSiteUrl));
     } catch (error) { next(error); }
   });
-  app.get("/proyectos/:slug", async (req, res, next) => {
+  const pagesFile = path.join(distDir, ".prerender", "pages.json");
+  const pages = fs.existsSync(pagesFile) ? JSON.parse(fs.readFileSync(pagesFile, "utf8")) : {};
+  const catalogHost = new URL(config.openSourceSiteUrl).hostname;
+  app.get(["/", ...Object.values(portfolioPaths), "/proyectos/:slug"], async (req, res, next) => {
     try {
+      if (req.hostname.toLowerCase() === catalogHost) return next();
       const template = await fs.promises.readFile(path.join(distDir, "index.html"), "utf8");
+      const route = req.path.replace(/\/$/, "") || "/";
       const project = cases.find(item => item.slug === req.params.slug);
-      if (!project) return res.status(404).type("html").send(template);
-      return res.type("html").send(renderPortfolioPage(template, project, config.publicSiteUrl));
+      if (req.params.slug && !project) return res.status(404).type("html").send(template);
+      const page = pages[route];
+      if (page) return res.type("html").send(renderPortfolioPage(template, page, config.publicSiteUrl));
+      if (!project) return next();
+      return res.type("html").send(renderPortfolioPage(template, {
+        path: route, title: `${project.name} · Caso de producto | BZ Creators`, summary: project.summary, image: project.image, markup: "",
+      }, config.publicSiteUrl));
     } catch (error) { next(error); }
   });
   app.use(express.static(distDir, { index: false }));

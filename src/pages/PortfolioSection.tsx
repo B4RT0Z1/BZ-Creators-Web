@@ -4,6 +4,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PortfolioProjects from "@/components/PortfolioProjects";
 import CTASection from "@/components/CTASection";
+import FAQSection from "@/components/FAQSection";
 import { CapabilitiesSection, ProcessSection } from "@/components/LabSections";
 import { portfolioPaths } from "../../shared/portfolio.js";
 
@@ -27,6 +28,7 @@ export default function PortfolioSection({ section }: { section: keyof typeof se
     <Navbar />
     <main id="main-content" className="portfolio-route-main">
       <View standalone />
+      <div className="lab-shell"><FAQSection path={portfolioPaths[section]} /></div>
       {section !== "contact" && <div className="lab-shell portfolio-route-contact">
         <a className="portfolio-secondary" href={portfolioPaths.contact}>Agendar una llamada <ArrowUpRight size={17} /></a>
       </div>}

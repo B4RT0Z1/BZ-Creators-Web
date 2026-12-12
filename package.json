@@ -7,7 +7,7 @@
     "dev": "concurrently -k -n frontend,api -c cyan,magenta \"npm:dev:frontend\" \"npm:dev:server\"",
     "dev:frontend": "vite",
     "dev:server": "node --watch server/index.js",
-    "build": "vite build",
+    "build": "vite build && node scripts/prerender.mjs",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.app.json --noEmit",

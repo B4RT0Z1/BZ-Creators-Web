@@ -25,11 +25,14 @@ export default function CTASection({ standalone = false }: { standalone?: boolea
         <p>Contanos qué querés resolver. Coordinamos horario por WhatsApp y usamos la primera charla para entender el proyecto.</p>
       </div>
       <form className="portfolio-form" onSubmit={handleSubmit}>
+        <fieldset disabled={import.meta.env.SSR} className="grid min-w-0 gap-3.5">
         <label>Nombre<input name="name" autoComplete="name" required maxLength={100} pattern=".*\S.*" /></label>
         <label>Email <span>(opcional)</span><input name="email" type="email" autoComplete="email" maxLength={254} /></label>
         <label>¿Qué querés construir? <span>(opcional)</span><textarea name="brief" rows={3} maxLength={600} /></label>
         <button type="submit" className="portfolio-button">Coordinar por WhatsApp <ArrowUpRight size={17} /></button>
+        </fieldset>
         <p className="portfolio-form-note" role="status">{hasOpened ? "Revisá el mensaje en WhatsApp y envialo para coordinar." : "Abrimos WhatsApp con el mensaje preparado para que lo revises y lo envíes."}</p>
+        {import.meta.env.SSR && <noscript><a className="portfolio-secondary" href={getWhatsAppUrl("Hola, quiero coordinar una llamada con BZ Creators.")}>Continuar directamente en WhatsApp <ArrowUpRight size={17} /></a></noscript>}
       </form>
     </div>
   </section>;

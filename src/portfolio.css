@@ -25,6 +25,8 @@
 .portfolio-route-contact { padding-block: 16px 35px; border-top: 1px solid var(--portfolio-line); }
 
 .portfolio-hero { padding-block: 142px 76px; }
+#inicio.portfolio-hero { position: relative; isolation: isolate; }
+.lab-signal { position: absolute; z-index: -1; inset: auto 0 0; width: 100%; height: 46%; pointer-events: none; }
 .portfolio-hero, .publication-hero {
   border-bottom: 1px solid var(--portfolio-line);
   background:
@@ -107,6 +109,41 @@
 .portfolio-project-info .portfolio-secondary { margin-top: auto; align-self: start; }
 .portfolio-page .capabilities-section, .portfolio-page .open-source-section { background: #14101d; border-block: 1px solid var(--portfolio-line); }
 
+.portfolio-page :is(.capabilities-grid, .process-pipeline) p { font-size: 15px; line-height: 1.65; color: var(--portfolio-muted); }
+.portfolio-page :is(.capability-tags, .process-output) { font-size: 11px; color: var(--portfolio-violet); }
+.portfolio-page .lab-eyebrow { font-size: 11px; }
+.portfolio-faq {
+  --faq-indent: 44px;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: clamp(28px, 5vw, 72px);
+  padding-block: clamp(44px, 6vw, 82px);
+}
+.case-content .portfolio-faq { border-top: 1px solid var(--portfolio-line); }
+.portfolio-faq h2 { margin-top: 12px; font: 600 clamp(36px, 4.6vw, 62px)/1.04 "Space Grotesk", sans-serif; letter-spacing: -.055em; }
+.portfolio-faq h2 span { display: block; color: var(--portfolio-violet); }
+.faq-list { border-top: 1px solid var(--portfolio-line); }
+.faq-item { border-bottom: 1px solid var(--portfolio-line); }
+.faq-trigger {
+  display: grid;
+  grid-template-columns: var(--faq-indent) minmax(0, 1fr) 28px;
+  align-items: center;
+  width: 100%;
+  padding-block: 22px;
+  cursor: pointer;
+  font: 500 clamp(17px, 1.55vw, 21px)/1.35 "Space Grotesk", sans-serif;
+  letter-spacing: -.02em;
+}
+.faq-trigger::-webkit-details-marker { display: none; }
+.faq-trigger span:first-child { color: var(--portfolio-violet); font: 12px ui-monospace, monospace; }
+.faq-trigger svg { color: var(--portfolio-violet); justify-self: end; width: 19px; height: 19px; }
+.faq-trigger:hover { color: var(--portfolio-violet); }
+.faq-item[open] summary > svg { transform: rotate(180deg); }
+.faq-item[open] summary span:first-child, .faq-trigger[aria-expanded=true] span:first-child { color: var(--portfolio-lime); }
+.faq-item [role=region][data-state=closed] { display: none; }
+.faq-answer { padding: 0 28px 20px var(--faq-indent); color: var(--portfolio-muted); font-size: 16px; line-height: 1.65; }
+.faq-answer a { margin-top: 6px; color: var(--portfolio-lime); }
+.faq-answer a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .portfolio-contact { padding-block: 70px; background: #201730; border-top: 1px solid #493963; }
 .portfolio-contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 50px; }
 .portfolio-contact :is(h1, h2) { margin-block: 12px 18px; }
@@ -164,6 +201,11 @@
   .portfolio-project-info { padding: 15px; }
 }
 @media (max-width: 740px) {
+  .lab-signal { height: 24%; bottom: 39%; }
+  .portfolio-faq { grid-template-columns: minmax(0, 1fr); --faq-indent: 30px; }
+  .portfolio-faq h2 span { display: inline; }
+  .faq-trigger { padding-block: 18px; }
+  .faq-answer { padding-right: 0; font-size: 15px; }
   .portfolio-hero { padding-block: 104px 42px; }
   .portfolio-hero-grid, .portfolio-projects, .portfolio-contact-grid, .case-facts, .case-demo, .case-next { grid-template-columns: minmax(0, 1fr); }
   .portfolio-section-heading { display: grid; gap: 10px; }
