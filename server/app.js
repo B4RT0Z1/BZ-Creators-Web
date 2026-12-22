@@ -445,6 +445,8 @@ if (fs.existsSync(distDir)) {
   app.use("/pizarra-cap02", express.static(path.join(distDir, "pizarra-cap02")));
   app.get(/^\/pizarra-cap03$/, (_req, res) => res.redirect(301, "/pizarra-cap03/"));
   app.use("/pizarra-cap03", express.static(path.join(distDir, "pizarra-cap03")));
+  app.get(/^\/pizarra-cap04$/, (_req, res) => res.redirect(301, "/pizarra-cap04/"));
+  app.use("/pizarra-cap04", express.static(path.join(distDir, "pizarra-cap04")));
   app.get(/^\/prompts-fable-higgsfield$/, (_req, res) => res.redirect(301, "/prompts-fable-higgsfield/"));
   app.use("/prompts-fable-higgsfield", express.static(path.join(distDir, "prompts-fable-higgsfield")));
   for (const page of legalPages) {
